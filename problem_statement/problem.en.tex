@@ -16,29 +16,37 @@
 
 \begin{document}
 
-\problemname{The Unreliable Guide}
+\problemname{The Corrupted Cache}
 
-\illustration{0.3}{illustration.jpg}{Photo by \href{https://unsplash.com/photos/green-pine-trees-under-blue-sky-during-daytime-az88XUOj5fI}{Eilis Garvey}}
+\illustration{0.3}{illustration.jpg}{Photo by \href{https://www.pexels.com/photo/ethernet-cables-plugged-on-a-server-rack-1054397/}{Josh Sorenson}}
 
-You and your friend Tom are about to head on a backpacking trip in the great outdoors. You plan to hike through a park containing $n$ clearings, interconnected by paths of variable lengths. A shuttle drops you and Tom off at clearing $1$, and you want to reach clearing $n$ on foot, where you plan to spend the night.
+You are fixing a distributed system made up of $n$ servers, numbered $1$ to $n$, and $m$ two-way data channels. Each channel links two servers $a$ and $b$, and a job can be handed between them in either direction. Doing so adds a fixed overhead of $k$ to the job's total cost.
 
-To pack enough supplies for the trip, you and Tom must determine the total travel distance. Since you both want to minimize effort, you aim to find the quickest route from clearing $1$ to clearing $n$ (i.e., travel the least possible distance). Luckily, you meet a local guide at the drop-off area who claims to be an expert on the park and knows the shortest distance from any clearing to clearing $n$.
+Every job starts at server $1$ and may be handed along any sequence of channels, one after another, until it reaches server $n$, where it is completed. Handing a job along the same channel more than once is allowed, but every handoff adds that channel's overhead again. The team wants to know the lowest total overhead that a job starting at server $1$ can end up with by the time it is completed at server $n$.
 
-Unfortunately, a falling rock struck the guide on the head during his last trip, causing him to forget the exact distances for $\lceil n / 100 \rceil$ of the clearings. Still wanting to appear confident, he invents a distance whenever he forgets the true value. Specifically, for $n - \lceil n / 100 \rceil$ of the clearings, the guide states the exact shortest distance from that clearing to clearing $n$, whereas for the remaining $\lceil n / 100 \rceil$ clearings, his stated distance is incorrect.
+The system keeps a cache with one entry per server. Entry $i$ is supposed to store the lowest total overhead that a job starting at server $i$ can end up with by the time it is completed at server $n$. Unfortunately, a memory corruption has changed some of the entries: exactly $\lceil n / 100 \rceil$ entries hold incorrect values, and the remaining $n - \lceil n / 100 \rceil$ entries are still correct. You do not know which entries are the corrupted ones.
 
-With this in mind, you and Tom need to calculate the smallest possible travel distance from clearing $1$ to clearing $n$ before setting off. Because you and Tom are considerate people, you also decide to help the guide by telling him which clearings he got wrong along with the true shortest distances. You may assume that every clearing is reachable from every other clearing.
+You must complete two tasks:
+\begin{enumerate}
+    \item Determine the lowest total overhead for a job that starts at server $1$ and is completed at server $n$.
+    \item Repair the cache by listing every corrupted entry together with its correct value.
+\end{enumerate}
+
+You may assume that every server can hand a job along some sequence of channels to server $n$.
 
 \section*{Input}
 
-Input starts with a line containing two integers $n$ and $m$ ($2 \le n \le 2 \cdot 10^5$, $1 \le m \le 2 \cdot 10^5$), representing the number of clearings in the park and the number of paths connecting pairs of clearings, respectively.
+The first line contains two integers $n$ and $m$ ($2 \le n \le 2 \cdot 10^5$, $1 \le m \le 2 \cdot 10^5$), the number of servers and the number of two-way data channels, respectively.
 
-The next $n$ lines each contain a single integer $g_i$ ($0 \le g_i \le 10^7$), denoting the guide's stated shortest path length from clearing $i$ to clearing $n$, given in increasing order of $i$ from $1$ to $n$.
+The next $n$ lines each contain a single integer $t_i$ ($0 \le t_i \le 10^7$), the value stored in the cache for server $i$, given in order of $i$ from $1$ to $n$.
 
-The following $m$ lines each contain three integers $a$, $b$, and $k$ ($1 \le a, b \le n$, $1 \le k \le 10^7$), representing a path between clearing $a$ and clearing $b$ of length $k$.
+The next $m$ lines each contain three integers $a$, $b$, and $k$ ($1 \le a, b \le n$, $1 \le k \le 10^7$), describing a channel between server $a$ and server $b$ with an overhead of $k$.
 
 \section*{Output}
 
-Output a single integer on the first line denoting the smallest possible travel distance from clearing $1$ to clearing $n$. On each of the next $\lceil n / 100 \rceil$ lines, output two space-separated integers: the clearing number for which the guide gave an incorrect distance, and the true shortest distance from that clearing to clearing $n$. List these clearings in increasing order of their clearing numbers.
+On the first line, output a single integer: the lowest total overhead for a job that starts at server $1$ and is completed at server $n$.
+
+On each of the next $\lceil n / 100 \rceil$ lines, output two space-separated integers: the number $i$ of a server whose cache entry is corrupted, and the correct value of that entry. List the servers in increasing order of $i$.
 
 \section*{Sample 1}
 \noindent
