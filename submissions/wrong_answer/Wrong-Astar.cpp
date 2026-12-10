@@ -1,7 +1,7 @@
-// INTENTIONALLY WRONG: A* that stops when clearing n is first popped.
-// The guide's incorrect guesses are NOT admissible heuristic estimates.
-// On secret08 the shortest route is 1 -> 2 -> 101 (distance 2),
-// but the overestimate at clearing 2 makes A* return distance 4.
+// INTENTIONALLY WRONG: A* that stops when server n is first popped.
+// The corrupted cache values are NOT admissible heuristic estimates.
+// On secret08 the shortest route is 1 -> 2 -> 101 (overhead 2),
+// but the overestimate at server 2 makes A* return overhead 4.
 // The correction lines are computed correctly, so the failure is
 // isolated to the false assumption that A* always returns optimal d[1].
 
@@ -38,16 +38,16 @@ int main() {
     priority_queue<State,vector<State>,greater<State>> pq;
     fromStart[1] = 0; pq.push({h[1],1});
     ll claimedDistance = INF;
-    
+
     while (!pq.empty()) {
 
         auto [f,u] = pq.top(); pq.pop();
 
         if (f != fromStart[u] + h[u]) continue;
 
-        if (u == n) { 
+        if (u == n) {
             claimedDistance = fromStart[u];
-            break; 
+            break;
         }
 
         for (auto [v,w] : adj[u]) {
@@ -75,7 +75,7 @@ int main() {
             if (du+w < dist[v]) { dist[v]=du+w; q.push({dist[v],v}); }
         }
     }
-    
+
     cout << claimedDistance << '\n';
     for (int i = 1; i <= n; ++i)
         if (h[i] != dist[i]) cout << i << ' ' << dist[i] << '\n';
