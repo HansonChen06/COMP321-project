@@ -6,10 +6,10 @@ input = sys.stdin.buffer.readline
 
 n, m = map(int, input().split())
 
-# guide's guesses, index from 1 to n
-guess = [0] * (n + 1)
+# cache values, index from 1 to n
+cache = [0] * (n + 1)
 for i in range(1, n + 1):
-    guess[i] = int(input())
+    cache[i] = int(input())
 
 graph = [[] for _ in range(n + 1)]
 
@@ -50,12 +50,12 @@ for _ in range(n):
         if new_dist < dist[next_node]:
             dist[next_node] = new_dist
 
-# shortest distance from clearing 1 to n
+# minimum overhead from server 1 to n
 print(dist[1])
 
-# find the incorrect guesses
+# find the corrupted cache entries
 for i in range(1, n + 1):
 
-    if guess[i] != dist[i]:
-        
+    if cache[i] != dist[i]:
+
         print(i, dist[i])
