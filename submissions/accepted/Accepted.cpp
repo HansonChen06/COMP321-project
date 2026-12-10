@@ -1,5 +1,3 @@
-// All distances are 64-bit, as a path can exceed 2^31-1.
-
 #include <iostream>
 #include <vector>
 #include <queue>
@@ -9,66 +7,65 @@
 using namespace std;
 
 int main() {
-
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
     int n, m;
     if (!(cin >> n >> m)) return 0;
 
-    // Getting guides guesses
-    vector<long long> guide(n + 1);
-    for (int i = 1; i <= n; ++i) cin >> guide[i];
+    // Read cached overhead values
+    vector<long long> cache(n + 1);
+    for (int i = 1; i <= n; ++i) cin >> cache[i];
 
-    // Paths are undirected, so store both directions.
+    // Data channels are two-way, so store both directions
     vector<vector<pair<int, int>>> adj(n + 1);
 
-    // Storing paths
+    // Read the data channels and their overheads
     for (int i = 0; i < m; ++i) {
-
-        int a, b, length;
-        cin >> a >> b >> length;
-        adj[a].push_back({b, length});
-        adj[b].push_back({a, length});
-
+        
+        int a, b, overhead;
+        cin >> a >> b >> overhead;
+        adj[a].push_back({b, overhead});
+        adj[b].push_back({a, overhead});
     }
 
-    // Setting up Dijkstra's algorithm
+    // Set up Dijkstra's algorithm
+    // Use 64-bit distances because total overhead may exceed 2^31 - 1
     const long long INF = numeric_limits<long long>::max() / 4;
     vector<long long> dist(n + 1, INF);
+
     using State = pair<long long, int>;
     priority_queue<State, vector<State>, greater<State>> pq;
+
+    // Calculate minimum overhead from every server to server n
     dist[n] = 0;
     pq.push({0, n});
 
     while (!pq.empty()) {
-
+        
         auto [du, u] = pq.top();
         pq.pop();
-        
-        if (du != dist[u]) continue;  // Skip outdated entries
+
+        // Skip outdated entries
+        if (du != dist[u]) continue;
 
         for (auto [v, weight] : adj[u]) {
-
             if (du + weight < dist[v]) {
-                // If found better distance, updating and readding to PQ
-
+                // Update the minimum overhead and add it to the queue
+                
                 dist[v] = du + weight;
                 pq.push({dist[v], v});
-
             }
-
         }
-
     }
 
-    cout << dist[1] << '\n'; // Outputing shortest distance
+    // Output the minimum total overhead from server 1 to server n
+    cout << dist[1] << '\n';
 
+    // Find corrupted cache entries and output their correct values
     for (int i = 1; i <= n; ++i) {
-
-        if (guide[i] != dist[i]) cout << i << ' ' << dist[i] << '\n'; // If guide's guess was wrong, outputing correct distance
-
+        if (cache[i] != dist[i]) cout << i << ' ' << dist[i] << '\n';
     }
 
     return 0;
-}
+}                                                                                                                         
