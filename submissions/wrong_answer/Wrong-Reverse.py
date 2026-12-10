@@ -1,8 +1,8 @@
-# wrong solution runs Dijkstra from clearing 1 instead of clearing n
-# It correctly finds the shortest distance from clearing 1 to clearing n
-# but the distances used to check the guide's guesses are incorrect. 
-# The guide's guesses represent distances from each clearing to clearing n
-# while this solution calculates distances from clearing 1 to each clearing
+# wrong solution runs Dijkstra from server 1 instead of server n
+# It correctly finds the minimum overhead from server 1 to server n
+# but the overhead values used to check the cache entries are incorrect.
+# The cache values represent minimum overhead from each server to server n
+# while this solution calculates minimum overhead from server 1 to each server
 
 import heapq
 import sys
@@ -11,10 +11,10 @@ input = sys.stdin.buffer.readline
 
 n, m = map(int, input().split())
 
-# guide's guesses, index from 1 to n
-guess = [0] * (n + 1)
+# cache values, index from 1 to n
+cache = [0] * (n + 1)
 for i in range(1, n + 1):
-    guess[i] = int(input())
+    cache[i] = int(input())
 
 graph = [[] for _ in range(n + 1)]
 
@@ -27,7 +27,7 @@ for _ in range(m):
 # Dijkstra's algorithm
 dist = [float('inf')] * (n + 1)
 
-# WRONG: start from clearing 1 instead of n
+# WRONG: start from server 1 instead of n
 dist[1] = 0
 heap = [(0, 1)]
 
@@ -47,12 +47,12 @@ while heap:
             dist[next_node] = new_dist
             heapq.heappush(heap, (new_dist, next_node))
 
-# shortest distance from clearing 1 to n
+# minimum overhead from server 1 to n
 print(dist[n])
 
-# WRONG: these distances are from clearing 1, not n
+# WRONG: these overhead values are from server 1, not n
 for i in range(1, n + 1):
 
-    if guess[i] != dist[i]:
-        
+    if cache[i] != dist[i]:
+
         print(i, dist[i])
