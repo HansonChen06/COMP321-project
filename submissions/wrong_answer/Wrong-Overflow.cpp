@@ -1,7 +1,7 @@
 // INTENTIONALLY WRONG: uses signed 32-bit int for distances.
-// On secret20, d[1] = 19,990,000,000 > INT_MAX.
-// The clamp below prevents undefined signed-overflow behavior, but still
-// demonstrates incorrect reasoning about the range of distances.
+ // On secret20, d[1] = 19,990,000,000 > INT_MAX.
+ // The clamp below prevents undefined signed-overflow behavior, but still
+ // demonstrates incorrect reasoning about the range of distances.
 
 #include <climits>
 #include <functional>
@@ -19,8 +19,8 @@ int main() {
     int n,m;
     if (!(cin >> n >> m)) return 0;
 
-    vector<int> g(n+1);
-    for(int i = 1; i <= n; ++i) cin >> g[i];
+    vector<int> cache(n+1);
+    for(int i = 1; i <= n; ++i) cin >> cache[i];
 
     vector<vector<pair<int,int>>> a(n+1);
     for(int i = 0; i < m; ++i) {
@@ -40,7 +40,7 @@ int main() {
     pq.push({0, n});
 
     while(!pq.empty()) {
-      
+
       auto [du, u] = pq.top();
       pq.pop();
       if(du != d[u]) continue;
@@ -64,7 +64,7 @@ int main() {
 
     for(int i = 1; i <= n; ++i) {
 
-      if (g[i] != d[i]) cout << i << ' ' << d[i] << '\n';
+      if (cache[i] != d[i]) cout << i << ' ' << d[i] << '\n';
 
     }
 }
