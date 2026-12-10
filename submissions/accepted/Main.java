@@ -9,9 +9,9 @@ public class Main {
         int n = sc.nextInt();
         int m = sc.nextInt();
 
-        // Storing the guides guesses
-        long[] guess = new long[n + 1];
-        for (int i = 1; i <= n; i++) guess[i] = sc.nextLong();
+        // Storing the cache values
+        long[] cache = new long[n + 1];
+        for (int i = 1; i <= n; i++) cache[i] = sc.nextLong();
 
         // Creating edge storage
         ArrayList<int[]>[] graph = new ArrayList[n + 1];
@@ -38,7 +38,7 @@ public class Main {
                 (a, b) -> Long.compare(a[0], b[0])
         );
 
-        heap.add(new long[]{0, n}); // Adding clearing n with distance 0
+        heap.add(new long[]{0, n}); // Adding server n with overhead 0
 
         while (!heap.isEmpty()) {
 
@@ -68,12 +68,12 @@ public class Main {
 
         }
 
-        System.out.println(dist[1]); // Printing shortest distance from 1 to n
+        System.out.println(dist[1]); // Printing minimum overhead from 1 to n
 
         for (int i = 1; i <= n; i++) {
 
-            if (guess[i] != dist[i]) {
-                System.out.println(i + " " + dist[i]); // If guess is wrong, printing correct guess
+            if (cache[i] != dist[i]) {
+                System.out.println(i + " " + dist[i]); // If cache value is wrong, printing correct value
             }
 
         }
