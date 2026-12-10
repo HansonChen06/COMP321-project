@@ -5,16 +5,16 @@ input = sys.stdin.buffer.readline
 
 n, m = map(int, input().split())
 
-# guide's guesses, index from 1 to n
-guess = [0] * (n + 1)
+# cache values, index from 1 to n
+cache = [0] * (n + 1)
 for i in range(1, n + 1):
-    guess[i] = int(input())
+    cache[i] = int(input())
 
 graph = [[] for _ in range(n + 1)]
 
 for _ in range(m):
 
-    # Getting edges and storing
+    # Getting channels and storing
     a, b, w = map(int, input().split())
     graph[a].append((b, w))
     graph[b].append((a, w))
@@ -23,7 +23,7 @@ for _ in range(m):
 dist = [float('inf')] * (n + 1)
 dist[n] = 0
 
-# heapq sorts by the first factor of the tuple (ie shortest distance so far)
+# heapq sorts by the first factor of the tuple (ie lowest overhead so far)
 heap = [(0, n)]
 
 while heap:
@@ -43,12 +43,12 @@ while heap:
             dist[next_node] = new_dist
             heapq.heappush(heap, (new_dist, next_node))
 
-# shortest distance from clearing 1 to n
+# minimum overhead from server 1 to n
 print(dist[1])
 
-# find the incorrect guesses
+# find the corrupted cache entries
 for i in range(1, n + 1):
 
-    if guess[i] != dist[i]:
+    if cache[i] != dist[i]:
 
         print(i, dist[i])
