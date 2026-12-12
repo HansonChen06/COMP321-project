@@ -26,29 +26,30 @@ def read_line(pattern, where):
 
     return line
 
-def dijkstra(graph, start_node):
+def dijkstra(network, start_server):
+    # Computes the lowest total overhead from start_server to every server
 
-    distances = {vertex: math.inf for vertex in graph}
-    distances[start_node] = 0
-    pq = [(0, start_node)]
+    overheads = {server: math.inf for server in network}
+    overheads[start_server] = 0
+    pq = [(0, start_server)]
 
     while pq:
 
-        current_distance, u = heapq.heappop(pq)
+        current_overhead, u = heapq.heappop(pq)
 
-        if current_distance > distances[u]:
+        if current_overhead > overheads[u]:
             continue
-        
-        for neighbor, weight in graph[u]:
 
-            distance = current_distance + weight
+        for neighbor, cost in network[u]:
 
-            if distance < distances[neighbor]:
+            overhead = current_overhead + cost
 
-                distances[neighbor] = distance
-                heapq.heappush(pq, (distance, neighbor))
+            if overhead < overheads[neighbor]:
 
-    return distances
+                overheads[neighbor] = overhead
+                heapq.heappush(pq, (overhead, neighbor))
+
+    return overheads
 
 # Check first line, must have 2 ints
 first_line = read_line(r'[1-9][0-9]{0,5} [1-9][0-9]{0,5}', 'first line')
@@ -61,70 +62,70 @@ if not 2 <= n <= 2 * (10 ** 5):
 if not 1 <= m <= 2 * (10 ** 5):
     invalid('m outside [1, 200000]')
 if m < n - 1:
-    invalid('an undirected connected graph needs at least n-1 edges')
+    invalid('connecting all n servers with two-way channels needs at least n-1 channels')
 
-# Store guesses to ensure wrong on exactly ceiling (n / 100) of them
-guesses = []
+# Store cache entries to ensure exactly ceiling (n / 100) of them are corrupted
+cache = []
 
 for i in range(n):
 
-    # Read a guess line, which is exactly one int
-    guess_line = read_line(r'(0|[1-9][0-9]{0,7})', f'guess {i + 1}')
+    # Read a cache entry line, which is exactly one int
+    cache_line = read_line(r'(0|[1-9][0-9]{0,7})', f'cache entry {i + 1}')
 
-    guess = int(guess_line)
+    entry = int(cache_line)
 
-    if not 0 <= guess <= (10 ** 7):
-        invalid(f'guide guess {i + 1} outside [0, 10^7]')
+    if not 0 <= entry <= (10 ** 7):
+        invalid(f'cache entry {i + 1} outside [0, 10^7]')
 
-    guesses.append(guess)
+    cache.append(entry)
 
-edges = {i : [] for i in range(1, n+1)} # creating data structure to store nodes, 1 to n inclusive
+channels = {i : [] for i in range(1, n+1)} # creating data structure to store servers, 1 to n inclusive
 
 for i in range(m):
 
-    # Read path line, which is 3 ints: start node, end node and weight/distance
-    path_line = read_line(
+    # Read channel line, which is 3 ints: server a, server b and the overhead k
+    channel_line = read_line(
         r'[1-9][0-9]{0,5} [1-9][0-9]{0,5} [1-9][0-9]{0,7}',
-        f'edge {i + 1}',
+        f'channel {i + 1}',
     )
 
-    a, b, k = map (int, path_line.split())
+    a, b, k = map (int, channel_line.split())
 
     # Check bounds
     if not 1 <= a <= n or not 1 <= b <= n:
-        invalid(f'edge {i + 1} endpoint outside [1, n]')
+        invalid(f'channel {i + 1} endpoint outside [1, n]')
 
     if not 1 <= k <= (10 ** 7):
-        invalid(f'edge {i + 1} weight outside [1, 10^7]')
+        invalid(f'channel {i + 1} overhead outside [1, 10^7]')
 
-    #Add edges to graph
+    # Add channels to the network (two-way)
 
-    edges[a].append((b, k))
-    edges[b].append((a, k))
+    channels[a].append((b, k))
+    channels[b].append((a, k))
 
 if sys.stdin.readline() != '':
     invalid('extra trailing input')
 
-# Run Dijkstra algorithm to check the graph is connected and to verify that the guide is wrong on exactly ceil (n / 100) of them
+# Run Dijkstra algorithm to check every server can reach server n and to verify that exactly ceil (n / 100) cache entries are corrupted
 
-distances = dijkstra (edges, n)
+overheads = dijkstra (channels, n)
 
-num_wrong = 0 # The number of clearings the guide is wrong on, must be exactly ceil (n / 100)
+num_corrupted = 0 # The number of corrupted cache entries, must be exactly ceil (n / 100)
 
 for i in range(1, n + 1):
 
-    if math.isinf(distances[i]):
-        # Means it didn't reach this node, so the graph isn't connected
-        invalid('graph is not connected')
+    if math.isinf(overheads[i]):
+        # Means server n can't be reached from this server, so the network isn't connected
+        invalid('network is not connected')
 
-    if distances[i] != guesses[i - 1]:
-        # means it was a wrong guess
-        num_wrong += 1
+    if overheads[i] != cache[i - 1]:
+        # means the cache entry is corrupted
+        num_corrupted += 1
 
 
-expected_wrong = math.ceil(n / 100)
-if num_wrong != expected_wrong:
-    invalid(f'expected {expected_wrong} incorrect guesses, found {num_wrong}')
+expected_corrupted = math.ceil(n / 100)
+if num_corrupted != expected_corrupted:
+    invalid(f'expected {expected_corrupted} corrupted cache entries, found {num_corrupted}')
 
-#If made it here, input is valid, so exit with code 42
+# If made it here, input is valid, so exit with code 42
 sys.exit(42)
