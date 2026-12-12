@@ -1,4 +1,4 @@
-// The Unreliable Guide: complete deterministic C++17 generator.
+// The Corrupted Cache: complete deterministic C++17 generator.
 // g++ -O2 -std=c++17 generate.cpp -o generate && ./generate .
 #include <algorithm>
 #include <cstdint>
@@ -25,7 +25,7 @@ using Dist = vector<ll>;
 enum class Shape { Chain, Star, Random, Comb };
 void ensure(bool ok, const string& why) { if (!ok) throw runtime_error(why); }
 
-// Dijkstra from destination n: distances to n for every vertex.
+// Dijkstra from server n: distances to n for every vertex.
 Dist dijkstra(int n, const Edges& edges) {
     vector<vector<pair<int,int>>> graph(n + 1);
     for (auto e : edges) {
@@ -81,8 +81,8 @@ Edges add_edges(int n, Edges edges, int target, uint32_t seed,
     return edges;
 }
 
-// Generate exactly q=ceil(n/100) incorrect guide guesses, all in [0,10^7].
-// Any true distance >10^7 is necessarily a wrong guess. By default node n is
+// Generate exactly q=ceil(n/100) incorrect cache entries, all in [0,10^7].
+// Any true cost >10^7 is necessarily a wrong entrie. By default node n is
 // wrong; a non-empty forced list overrides that default so targeted cases can
 // vary the mistake locations.
 vector<ll> guesses(int n, const Dist& d, uint32_t seed, vector<int> forced = {}) {
@@ -161,8 +161,8 @@ Edges overflow_trap() {
 void descriptions(fs::path root) {
     ofstream f(root / "data" / "Description.txt");
     ensure(f.good(), "cannot write Description.txt");
-    f << R"(The Unreliable Guide - Test Case Descriptions
-Every .in has a matching .ans. Exactly ceil(n/100) guesses are incorrect.
+    f << R"(The Corrupted Cache - Test Case Descriptions
+Every .in has a matching .ans. Exactly ceil(n/100) entries are incorrect.
 All paths are undirected; all graphs are connected.
 Self-loops and parallel edges are allowed.
 
