@@ -1,4 +1,4 @@
-// The Unreliable Guide -- COMP 321 input format and semantic validator.
+// The Corrupted Cache -- COMP 321 input format and semantic validator.
 // Valid input: exit status 42. Invalid input: exit status 1.
 // Compile: g++ -O2 -std=c++17 -Wall -Wextra validate.cpp -o validate
 // Run: ./validate < ../data/sample/sample03.in; echo $?  # prints 42
@@ -87,7 +87,7 @@ int main() {
     if (getline(cin, extra)) invalid("extra trailing data (including blank lines)");
 
     // Validate both semantic promises: connectivity and exactly ceil(n / 100)
-    // incorrect guesses. Distances can be as high as (n-1)*10^7, so use int64.
+    // incorrect entries. Costs can be as high as (n-1)*10^7, so use int64.
     const ll INF = LLONG_MAX / 4;
     vector<ll> dist(n + 1, INF);
     priority_queue<pair<ll,int>, vector<pair<ll,int>>, greater<pair<ll,int>>> pq;
