@@ -1,6 +1,6 @@
 validate.cpp and validate.py strictly check the complete input syntax and all
 stated constraints. They also check graph connectivity and verify that exactly
-ceil(n/100) guide guesses are incorrect. A valid input causes exit status 42.
+ceil(n/100) cache entries are incorrect. A valid input causes exit status 42.
 
 Compile and run from the project root:
 
